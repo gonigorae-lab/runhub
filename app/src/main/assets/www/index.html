@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d9442a">
+<title>나의 러닝 허브</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#17130f,#f4efe9);--mut:light-dark(#6b625a,#a99f95);--line:light-dark(#e7e1da,#2e2925);--card:light-dark(#f6f2ee,#1e1a17);--trk:#d9442a;--trk2:light-dark(#b8341d,#ff6a4d);--lime:#d4ff3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.num{font-family:"Barlow Condensed","Gothic A1",sans-serif;font-weight:800;letter-spacing:.01em}
+header{background:var(--trk);color:#fff;position:relative;overflow:hidden}
+header .lanes{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 38px,rgba(255,255,255,.55) 38px 40px);opacity:.35;pointer-events:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.top{position:relative;padding-block:22px 18px;display:grid;gap:14px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:900}
+.next{background:#17130f;color:#fff;border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.next .dd{font-size:56px;line-height:.9;color:var(--lime);grid-row:span 2}
+.next b{font-size:18px}.next span{color:#cfc6bd;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;border:0;background:none;color:var(--mut);font:600 16px "Gothic A1";padding:14px 14px;min-height:48px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--trk)}
+main{padding:18px 0 60px}
+h2{font-size:24px;margin:8px 0 12px;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+input,select,textarea{font:16px "Gothic A1";color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.bar input{flex:1 1 200px;width:auto}.bar select{flex:0 1 150px;width:auto}
+button{font:600 15px "Gothic A1";cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.item .btn{background:var(--bg)}.btn.pri,.item .btn.pri{background:var(--trk);color:#fff}.btn.sm{min-height:38px;padding:7px 11px;font-size:14px}
+:focus-visible{outline:3px solid var(--trk2);outline-offset:2px}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px}
+.date{grid-row:span 3;text-align:center;line-height:1}
+.date .m{font-size:13px;color:var(--mut);font-weight:600}.date .d{font-size:36px}.date .w{font-size:13px;color:var(--mut)}
+.item h3{margin:0;font-size:17px;line-height:1.3}
+.meta{color:var(--mut);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);margin-right:4px}
+.tag.on{background:var(--trk);color:#fff}.tag.done{background:#17130f;color:var(--lime)}
+.note{font-size:13px;color:var(--mut);margin:10px 0}
+.empty{padding:28px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:#17130f;color:#fff;border-radius:16px;padding:14px 16px}
+.stat small{color:#cfc6bd;font-size:13px}.stat .num{font-size:38px;line-height:1.1;color:var(--lime);display:block}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lk{background:var(--card);border-radius:16px;padding:14px 16px}
+.lk h3{margin:0 0 4px;font-size:17px}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:18px;display:grid;gap:10px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17130f;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#store{font-size:13px;opacity:.9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="lanes"></div>
+  <div class="wrap top">
+    <div><h1>나의 러닝 허브</h1><div id="store">저장 위치 확인 중…</div><a id="newver" hidden class="btn sm" style="margin-top:8px;background:#d4ff3a;color:#17130f">새 버전이 있어요 · 받기</a></div>
+    <div class="next" id="next"><div class="dd num">D-?</div><b>다가오는 대회가 없어요</b><span>대회 일정에서 ‘내 대회에 추가’를 눌러 보세요</span></div>
+  </div>
+</header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-v="cal" aria-selected="true">대회 일정</button>
+  <button role="tab" data-v="mine">내 대회</button>
+  <button role="tab" data-v="rec">완주 기록</button>
+  <button role="tab" data-v="links">바로가기</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="v-cal">
+    <h2>대회 일정</h2>
+    <div class="bar">
+      <input id="q" type="search" placeholder="대회명·지역 검색">
+      <select id="fp"><option value="up">다가오는 대회</option><option value="past">지난 대회 (기록 조회)</option><option value="all">전체</option></select>
+      <select id="fm"><option value="">전체 월</option></select>
+      <select id="fd"><option value="">전체 종목</option><option>풀</option><option>하프</option><option>10K</option><option>5K</option><option>울트라</option></select>
+      <button class="btn pri" id="addCal">+ 대회 등록</button>
+    </div>
+    <div class="list" id="calList"></div>
+    <p class="note">대회 목록은 일정 정리 사이트와 블로그를 검색해 만든 것이라 공식 요강과 다를 수 있습니다. 공식 홈페이지 주소는 확인된 대회만 연결했고, 나머지는 ‘공식 주소 미확인 · 입력’에서 직접 넣을 수 있습니다. 직접 등록한 대회는 이 휴대폰에만 저장됩니다.</p>
+  </section>
+
+  <section id="v-mine" hidden>
+    <h2>내 대회</h2>
+    <div class="bar">
+      <select id="fs"><option value="">전체 상태</option><option>관심</option><option>접수완료</option><option>완주</option></select>
+      <button class="btn pri" id="addMine">+ 내 대회 추가</button>
+    </div>
+    <div class="list" id="mineList"></div>
+  </section>
+
+  <section id="v-rec" hidden>
+    <h2>완주 기록</h2>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="recList"></div>
+  </section>
+
+  <section id="v-links" hidden>
+    <h2>바로가기</h2>
+    <p class="note">주요 대회 공식 홈페이지입니다. 기록 조회와 기록증은 대부분 대회 공식 홈페이지의 기록 메뉴에 있습니다. 계측 업체나 사진 업체 주소가 따로 있으면 내 대회 카드의 ‘수정’에서 저장하세요. 그러면 그 버튼이 그 주소로 바로 열립니다.</p>
+    <div class="links" id="linkList"></div>
+    <h2 style="margin-top:28px">데이터</h2>
+    <div class="lk"><div class="meta" id="upd">기본 대회 목록</div>
+      <div class="acts"><button class="btn sm pri" id="refresh">대회 목록 새로 받기</button><button class="btn sm" id="exp">백업 내보내기</button><button class="btn sm" id="imp">백업 가져오기</button></div>
+      <p class="note">대회 목록은 매주 자동으로 갱신되고, 앱을 켤 때마다 새 목록을 받아옵니다. 내 대회와 기록은 이 휴대폰에만 저장되니, 휴대폰을 바꾸기 전에는 백업을 내보내 카카오톡 나에게 보내기 등에 보관하세요.</p></div>
+  </section>
+</main>
+
+<dialog id="dlg"><form id="frm" method="dialog">
+  <h2 id="dlgT" style="margin:0">대회</h2>
+  <label>대회명<input name="name" required></label>
+  <div class="g2">
+    <label>날짜<input name="date" type="date" required></label>
+    <label>지역<input name="place"></label>
+  </div>
+  <div class="g2">
+    <label>종목<select name="dist"><option>풀</option><option>하프</option><option>10K</option><option>5K</option><option>울트라</option><option>기타</option><option value="">미정</option></select></label>
+    <label>상태<select name="status"><option>관심</option><option>접수완료</option><option>완주</option></select></label>
+  </div>
+  <div class="g2">
+    <label>접수 시작<input name="regFrom" type="date"></label>
+    <label>접수 마감<input name="regTo" type="date"></label>
+  </div>
+  <div class="g2">
+    <label>배번<input name="bib" inputmode="numeric"></label>
+    <label>완주 기록 (시:분:초)<input name="time" placeholder="03:45:12" pattern="\d{1,2}:\d{2}:\d{2}"></label>
+  </div>
+  <label>공식 홈페이지·접수 주소<input name="url" type="url" placeholder="https://"></label>
+  <label>기록 조회·기록증 주소<input name="recUrl" type="url" placeholder="https://"></label>
+  <label>사진 검색 주소<input name="photoUrl" type="url" placeholder="https://"></label>
+  <label>메모<textarea name="memo" rows="2"></textarea></label>
+  <div class="row">
+    <button type="button" class="btn" id="del" hidden>삭제</button>
+    <button type="button" class="btn" id="cancel">취소</button>
+    <button type="submit" class="btn pri">저장</button>
+  </div>
+</form></dialog>
+<dialog id="bkd"><form method="dialog" onsubmit="return false" style="padding:18px;display:grid;gap:10px">
+  <h2 style="margin:0">백업 가져오기</h2><p class="note" style="margin:0">내보낸 백업 내용을 붙여넣으세요. 같은 대회는 백업 내용으로 덮어씁니다.</p>
+  <textarea id="bk" rows="6"></textarea>
+  <div class="row"><button type="button" class="btn" id="bkx">닫기</button><button type="button" class="btn pri" id="bkok">가져오기</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+let SEED=[
+ // 2026 (지난 대회: 기록·사진 조회용)
+ {id:'s-daegu-2026',name:'2026 대구마라톤',date:'2026-02-22',place:'대구스타디움',dist:'풀'},
+ {id:'s-seoul-2026',name:'2026 서울마라톤 (제96회 동아마라톤)',date:'2026-03-15',place:'서울 광화문',dist:'풀',url:'https://seoul-marathon.com'},
+ {id:'s-daecheong-2026',name:'2026 대청호 벚꽃길 마라톤',date:'2026-04-11',place:'충북',dist:''},
+ {id:'s-cheongnamdae-2026',name:'제22회 청남대 울트라마라톤',date:'2026-04-11',place:'충북 청주',dist:'울트라'},
+ {id:'s-boseong-2026',name:'제21회 보성 녹차 마라톤',date:'2026-05-02',place:'전남 보성',dist:''},
+ {id:'s-uibyeong-2026',name:'2026 전국의병 마라톤',date:'2026-05-03',place:'',dist:''},
+ {id:'s-imbank-2026',name:'2026 iM뱅크 코리아 오픈 마라톤',date:'2026-06-07',place:'',dist:''},
+ {id:'s-hopeseoul-2026',name:'제2회 희망 서울 마라톤',date:'2026-06-20',place:'서울',dist:''},
+ {id:'s-gongju-2026',name:'2026 공주백제마라톤',date:'2026-09-20',place:'충남 공주',dist:'풀'},
+ {id:'s-songdo-2026',name:'2026 인천송도국제하프마라톤',date:'2026-09-20',place:'인천 송도',dist:'하프'},
+ {id:'s-seosan-2026',name:'2026 서산 코스모스 황금들녘 마라톤',date:'2026-10-03',place:'충남 서산',dist:''},
+ {id:'s-goheung-2026',name:'2026 고흥우주항공배 마라톤',date:'2026-10-09',place:'전남 고흥',dist:''},
+ {id:'s-geoje-2026',name:'2026 거제시장배 섬꽃 전국 마라톤',date:'2026-10-10',place:'경남 거제',dist:''},
+ {id:'s-gyeongju-2026',name:'2026 경주국제마라톤',date:'2026-10-17',place:'경주시민운동장',dist:'풀'},
+ {id:'s-busanbada-2026',name:'2026 부산바다마라톤',date:'2026-10-25',place:'부산',dist:''},
+ {id:'s-incheonnight-2026',name:'2026 INCHEON NIGHT RACE',date:'2026-10-31',place:'인천',dist:''},
+ {id:'s-jtbc-2026',name:'2026 JTBC 서울마라톤',date:'2026-11-01',place:'서울 광화문',dist:'풀',url:'https://marathon.jtbc.com'},
+ {id:'s-yeongjong-2026',name:'2026 영종 하늘길 마라톤',date:'2026-11-14',place:'인천 영종도',dist:''},
+ {id:'s-mbn-2026',name:'2026 MBN 서울마라톤',date:'2026-11-15',place:'서울 광화문',dist:'풀',url:'https://www.mbn-seoulmarathon.com/'},
+ {id:'s-busanintl-2026',name:'제28회 부산국제마라톤',date:'2026-11-15',place:'부산',dist:'풀'},
+ {id:'s-jejugamgyul-2026',name:'2026 제주감귤마라톤',date:'2026-11-15',place:'제주',dist:''},
+ {id:'s-peaceforest-2026',name:'2026 평화의숲 마라톤',date:'2026-11-22',place:'',dist:''},
+ {id:'s-namwon-2026',name:'2026 남원 춘향 전국 마라톤',date:'2026-11-28',place:'전북 남원',dist:''},
+ {id:'s-jinju-2026',name:'제36회 진주마라톤',date:'2026-12-13',place:'경남 진주',dist:'풀'},
+ {id:'s-bamseom-2026',name:'제5회 밤섬 마라톤',date:'2026-12-13',place:'서울',dist:'하프'},
+ {id:'s-relay-2026',name:'제2회 청춘 릴레이 마라톤',date:'2026-12-19',place:'',dist:''},
+ {id:'s-slowrun-2026',name:'2026 슬로우런마라톤',date:'2026-12-20',place:'',dist:''},
+ {id:'s-season-2026',name:'2026 코리아 시즌 레이스',date:'2026-12-26',place:'',dist:''},
+ // 2027 (날짜가 발표된 대회)
+ {id:'s-sunrise-2027',name:'2027 서울 새해일출런',date:'2027-01-01',place:'서울',dist:''},
+ {id:'s-yeosu-2027',name:'제21회 여수해양마라톤',date:'2027-01-10',place:'여수 진남경기장',dist:''},
+ {id:'s-jeonma-2027',name:'2027 전마협 새해 동계 마라톤',date:'2027-01-10',place:'충남 금산',dist:'풀',regFrom:'2026-10-12',regTo:'2026-12-30'},
+ {id:'s-hope-2027',name:'2027 희망 청춘 런',date:'2027-02-20',place:'서울',dist:'10K',regFrom:'2026-11-04',regTo:'2027-02-11'},
+ {id:'s-cheongju-2027',name:'2027 전마협 청주 무심천 투데이 마라톤',date:'2027-02-21',place:'충북 청주',dist:'',regFrom:'2026-09-17',regTo:'2026-12-31'},
+ {id:'s-daegu-2027',name:'2027 대구마라톤',date:'2027-02-28',place:'대구',dist:'풀',regFrom:'2026-10-12',regTo:'2026-10-18'},
+ {id:'s-dadaepo-2027',name:'2027 부산다대포마라톤',date:'2027-03-14',place:'부산',dist:''},
+ {id:'s-seoul-2027',name:'2027 서울마라톤 (제97회 동아마라톤)',date:'2027-03-21',place:'서울',dist:'풀',regTo:'접수 마감',url:'https://seoul-marathon.com'},
+ {id:'s-hapcheon-2027',name:'2027 합천벚꽃마라톤',date:'2027-03-28',place:'경남 합천',dist:''},
+ {id:'s-yeongju-2027',name:'2027 영주소백산마라톤',date:'2027-04-04',place:'경북 영주',dist:''},
+ {id:'s-incheonk-2027',name:'2027 인천 K-마라톤',date:'2027-04-11',place:'인천아시아드주경기장(예정)',dist:''},
+ {id:'s-pohang-2027',name:'2027 통일기원포항마라톤',date:'2027-04-25',place:'경북 포항',dist:''},
+ {id:'s-seoulcitizen-2027',name:'제24회 서울시민마라톤 (소아암환우돕기)',date:'2027-05-16',place:'서울',dist:'',memo:'5월 9일로 표기한 곳도 있음'},
+ {id:'s-geumgang-2027',name:'2027 금강울트라마라톤',date:'2027-05-22',place:'세종',dist:'울트라'},
+ {id:'s-masters-2027',name:'제4회 마스터즈 하프 마라톤',date:'2027-05-23',place:'',dist:'하프'},
+ {id:'s-bomnae-2027',name:'2027 춘천봄내마라톤',date:'2027-06-05',place:'강원 춘천',dist:''},
+ {id:'s-yeongdeok-2027',name:'2027 영덕해변전국마라톤',date:'2027-06-13',place:'경북 영덕',dist:''}
+];
+let TBD=[
+ {name:'2027 JTBC 서울마라톤',when:'예년 11월 초 · 추첨제',url:'https://marathon.jtbc.com'},
+ {name:'2027 춘천마라톤',when:'예년 10월 하순 · 선착순',url:'https://chuncheonmarathon.com'},
+ {name:'2027 경주국제마라톤',when:'예년 10월 중순 · 선착순'},
+ {name:'2027 MBN 서울마라톤',when:'예년 11월 중순',url:'https://www.mbn-seoulmarathon.com/'},
+ {name:'2027 서울하프마라톤',when:'발표 전'}
+];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>{const[y,m,d]=(s||'').split('-').map(Number);return y?new Date(y,m-1,d):null};
+const dday=s=>{const d=pd(s);if(!d)return null;return Math.round((d-today())/864e5)};
+const W='일월화수목금토';
+const KM={'풀':42.195,'하프':21.0975,'10K':10,'5K':5};
+const sec=t=>{const p=(t||'').split(':').map(Number);return p.length===3&&p.every(n=>!isNaN(n))?p[0]*3600+p[1]*60+p[2]:null};
+const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)};
+
+let mine=[];      // {id,name,date,...,status}
+let custom=[];    // calendar entries user added (kind:'cal')
+let col=null;
+const LS='runhub.v1';
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify([...mine,...custom]))}catch(e){}};
+const split=all=>{mine=all.filter(r=>r.kind!=='cal');custom=all.filter(r=>r.kind==='cal')};
+
+async function save(r){
+  if(col){try{await col.doc(r.id).set(r)}catch(e){toast('저장 실패: 다시 시도해 주세요');return}}
+  else{const arr=r.kind==='cal'?custom:mine;const i=arr.findIndex(x=>x.id===r.id);i<0?arr.push(r):arr[i]=r;lsSave();render()}
+  toast('저장했어요');
+}
+async function remove(r){
+  if(col){try{await col.doc(r.id).delete()}catch(e){toast('삭제 실패');return}}
+  else{mine=mine.filter(x=>x.id!==r.id);custom=custom.filter(x=>x.id!==r.id);lsSave();render()}
+  toast('삭제했어요');
+}
+
+/* ---------- render ---------- */
+function dateBox(s){const d=pd(s);if(!d)return'<div class="date"></div>';return`<div class="date"><div class="m">${d.getFullYear()}.${d.getMonth()+1}월</div><div class="d num">${d.getDate()}</div><div class="w">${W[d.getDay()]}요일</div></div>`}
+function regTag(r){
+  if(!r.regTo)return'';
+  const t=dday(r.regTo),f=dday(r.regFrom);
+  if(t===null)return`<span class="tag">${esc(r.regTo)}</span>`;
+  if(f!==null&&f>0)return`<span class="tag">접수 ${f}일 후 시작</span>`;
+  if(t<0)return'<span class="tag">접수 마감</span>';
+  return`<span class="tag on">접수중 · 마감 D-${t}</span>`;
+}
+function calItems(){
+  const all=[...SEED.map(r=>({...r,seed:true})),...custom];
+  const q=$('#q').value.trim(),m=$('#fm').value,d=$('#fd').value,per=$('#fp').value;
+  return all.filter(r=>(per==='all'||(per==='up')===(dday(r.date)>=0))&&(!q||(r.name+r.place).includes(q))&&(!m||r.date.slice(0,7)===m)&&(!d||r.dist===d))[per==='past'?'reverse':'slice']().sort((a,b)=>per==='past'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+}
+function renderCal(){
+  const all=[...SEED,...custom];
+  const months=[...new Set(all.map(r=>r.date.slice(0,7)))].sort();
+  const fm=$('#fm'),cur=fm.value;
+  fm.innerHTML='<option value="">전체 월</option>'+months.map(x=>`<option value="${x}">${x.replace('-','년 ')}월</option>`).join('');fm.value=cur;
+  const its=calItems();
+  $('#calList').innerHTML=its.length?its.map(r=>{
+    const added=mine.some(x=>x.src===r.id);const dd=dday(r.date);
+    return`<div class="item">${dateBox(r.date)}<h3>${esc(r.name)}</h3>
+    <div class="meta">${esc(r.place||'장소 확인 필요')} · ${esc(r.dist||'종목 확인 필요')}${dd!==null&&dd>=0?` · D-${dd}`:''}</div>
+    <div>${regTag(r)}${r.seed?'':'<span class="tag">직접 등록</span>'}</div>
+    <div class="acts" style="grid-column:2">
+      ${safe(r.url)?`<a class="btn sm pri" href="${esc(r.url)}" target="_blank" rel="noopener">공식 홈페이지</a>`:`<button class="btn sm" data-seturl="${esc(r.id)}">공식 주소 미확인 · 입력</button>`}
+      <button class="btn sm" data-add="${esc(r.id)}" ${added?'disabled':''}>${added?'✓ 추가됨':'내 대회에 추가'}</button>
+      ${r.seed?'':`<button class="btn sm" data-editcal="${esc(r.id)}">수정</button>`}
+    </div></div>`}).join(''):'<div class="empty">조건에 맞는 대회가 없어요</div>';
+}
+function lk(u,t,id,pri){return safe(u)?`<a class="btn sm ${pri?'pri':''}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:`<button class="btn sm" data-edit="${esc(id)}" title="주소를 입력하면 바로 열려요">${t} 주소 입력</button>`}
+function mineCard(r){
+  const dd=dday(r.date),st=r.status||'관심';
+  const s=sec(r.time),km=KM[r.dist];
+  return`<div class="item">${dateBox(r.date)}<h3>${esc(r.name)}</h3>
+  <div class="meta">${esc(r.place||'')} · ${esc(r.dist)}${r.bib?` · 배번 <b>${esc(r.bib)}</b>`:''}${dd!==null&&dd>=0&&st!=='완주'?` · <b style="color:var(--trk2)">D-${dd}</b>`:''}</div>
+  <div><span class="tag ${st==='완주'?'done':st==='접수완료'?'on':''}">${esc(st)}</span>${s?`<span class="tag">${esc(r.time)}${km?` · ${fmt(s/km)}/km`:''}</span>`:''}${r.memo?`<span class="meta">${esc(r.memo)}</span>`:''}</div>
+  <div class="acts" style="grid-column:2">
+    ${lk(r.url,st==='관심'?'공식 홈페이지·접수':'공식 홈페이지',r.id,st==='관심')}
+    ${lk(safe(r.recUrl)||safe(r.url),'기록·기록증',r.id,st==='완주')}
+    ${lk(r.photoUrl,'사진 찾기',r.id,false)}
+    ${r.bib?`<button class="btn sm" data-copy="${esc(r.bib)}">배번 복사</button>`:''}
+    <button class="btn sm" data-edit="${esc(r.id)}">수정</button>
+  </div></div>`;
+}
+function renderMine(){
+  const f=$('#fs').value;
+  const its=mine.filter(r=>!f||(r.status||'관심')===f).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#mineList').innerHTML=its.length?its.map(mineCard).join(''):'<div class="empty">아직 저장한 대회가 없어요. 대회 일정에서 추가하거나 직접 추가해 보세요.</div>';
+}
+function renderRec(){
+  const done=mine.filter(r=>r.status==='완주').sort((a,b)=>b.date.localeCompare(a.date));
+  const pb={};done.forEach(r=>{const s=sec(r.time);if(s&&KM[r.dist]&&(!pb[r.dist]||s<pb[r.dist].s))pb[r.dist]={s,r}});
+  const totKm=done.reduce((a,r)=>a+(KM[r.dist]||0),0);
+  $('#stats').innerHTML=`<div class="stat"><small>완주 대회</small><span class="num">${done.length}</span></div><div class="stat"><small>대회 누적 거리</small><span class="num">${totKm.toFixed(1)} km</span></div>`+
+    ['풀','하프','10K','5K'].map(d=>`<div class="stat"><small>${d} 최고 기록</small><span class="num">${pb[d]?fmt(pb[d].s):'—'}</span></div>`).join('');
+  $('#recList').innerHTML=done.length?done.map(mineCard).join(''):'<div class="empty">완주한 대회의 상태를 ‘완주’로 바꾸고 기록을 넣으면 여기에 모여요.</div>';
+}
+function renderNext(){
+  const up=mine.filter(r=>r.status!=='완주'&&dday(r.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  $('#next').innerHTML=up?`<div class="dd num">${dday(up.date)===0?'D-DAY':'D-'+dday(up.date)}</div><b>${esc(up.name)}</b><span>${esc(up.date)} · ${esc(up.dist)}${up.bib?' · 배번 '+esc(up.bib):''} · ${esc(up.status||'관심')}</span>`
+    :'<div class="dd num">D-?</div><b>다가오는 대회가 없어요</b><span>대회 일정에서 ‘내 대회에 추가’를 눌러 보세요</span>';
+}
+function renderLinks(){
+  const off={};SEED.forEach(r=>{if(r.url)off[r.name.replace(/^\d{4}\s*|\s*\(.*\)|^제\d+회\s*/g,'')]=r.url});
+  TBD.forEach(r=>{if(r.url)off[r.name.replace(/^\d{4}\s*/,'')]=r.url});
+  $('#linkList').innerHTML=Object.entries(off).map(([n,u])=>`<div class="lk"><h3>${esc(n)}</h3><div class="meta">${esc(u.replace('https://',''))}</div><div class="acts"><a class="btn sm pri" href="${esc(u)}" target="_blank" rel="noopener">공식 홈페이지</a></div></div>`).join('')+
+   `<div class="lk" style="grid-column:1/-1"><h3>2027 일정 발표 전</h3>${TBD.map(t=>`<div class="meta" style="margin-top:6px"><b style="color:var(--ink)">${esc(t.name)}</b> · ${esc(t.when)}${t.url?` · <a href="${esc(t.url)}" target="_blank" rel="noopener">공식 홈페이지</a>`:''}</div>`).join('')}</div>`;
+}
+function render(){renderCal();renderMine();renderRec();renderNext()}
+
+/* ---------- dialog ---------- */
+const dlg=$('#dlg'),frm=$('#frm');let editing=null;
+function openDlg(r,kind){
+  editing={...r,kind};frm.reset();
+  for(const el of frm.elements)if(el.name)el.value=r[el.name]??(el.tagName==='SELECT'?el.options[0].value:'');
+  frm.status.closest('label').hidden=kind==='cal';
+  $('#dlgT').textContent=kind==='cal'?(r.id?'대회 수정':'대회 등록'):(r.id?'내 대회 수정':'내 대회 추가');
+  $('#del').hidden=!r.id;dlg.showModal();
+}
+frm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const r={...editing};for(const el of frm.elements)if(el.name)r[el.name]=el.value.trim();
+  if(!r.id)r.id=(r.kind==='cal'?'c-':'m-')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(r.kind==='cal')delete r.status;
+  r.updated=Date.now();dlg.close();save(r);
+});
+$('#cancel').onclick=()=>dlg.close();
+$('#del').onclick=()=>{if(editing?.id){dlg.close();remove(editing)}};
+$('#addCal').onclick=()=>openDlg({},'cal');
+$('#addMine').onclick=()=>openDlg({status:'접수완료'},'mine');
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){const s=[...SEED,...custom].find(x=>x.id===b.dataset.add);if(s){const{seed,kind,...rest}=s;save({...rest,id:'m-'+s.id,src:s.id,status:dday(s.date)<0?'완주':'관심',updated:Date.now()})}}
+  if(b.dataset.seturl){const ex=mine.find(x=>x.src===b.dataset.seturl);const s=[...SEED,...custom].find(x=>x.id===b.dataset.seturl);
+    if(ex)openDlg(ex,'mine');else if(s){const{seed,kind,...rest}=s;openDlg({...rest,id:'m-'+s.id,src:s.id,status:dday(s.date)<0?'완주':'관심'},'mine');$('#del').hidden=true}}
+  if(b.dataset.edit)openDlg(mine.find(x=>x.id===b.dataset.edit),'mine');
+  if(b.dataset.editcal)openDlg(custom.find(x=>x.id===b.dataset.editcal),'cal');
+  if(b.dataset.copy&&window.Android){Android.copy(b.dataset.copy);toast('배번을 복사했어요')}else if(b.dataset.copy)navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast('배번을 복사했어요'),()=>toast('복사할 수 없어요'));
+  if(b.dataset.v)show(b.dataset.v);
+});
+['q','fm','fd','fp'].forEach(i=>$('#'+i).addEventListener('input',renderCal));
+$('#fs').addEventListener('input',renderMine);
+
+/* ---------- tabs (hash) ---------- */
+const VIEWS=['cal','mine','rec','links'];
+function show(v,push=true){
+  if(!VIEWS.includes(v))v='cal';
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  if(push&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+
+/* ---------- boot ---------- */
+const RC='runhub.races';
+const RACES_URL='https://raw.githubusercontent.com/gonigorae-lab/runhub/main/races.json';
+const APP_VER=window.Android&&Android.version?Number(Android.version()):0;
+function upd(j){$('#upd').textContent='대회 목록 '+(j&&j.updated||'2026-12-15')+' 기준 · '+SEED.length+'개'}
+function applyRaces(j){if(j&&Array.isArray(j.races)&&j.races.length){SEED=j.races.filter(r=>r&&r.id&&r.name&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||''));TBD=Array.isArray(j.tbd)?j.tbd:TBD;upd(j);
+  const a=j.app;if(a&&APP_VER&&Number(a.version)>APP_VER&&/^https:\/\//.test(a.url||'')){const n=$('#newver');n.hidden=false;n.href=a.url}
+  return true}}
+let cached=null;try{cached=JSON.parse(localStorage.getItem(RC))}catch(e){}
+if(!applyRaces(cached))upd(null);
+split(lsLoad());renderLinks();render();show(location.hash.slice(1),false);
+$('#store').textContent='이 휴대폰에 저장됨 · 백업은 바로가기 탭에서';
+async function refreshRaces(manual){
+  try{const r=await fetch(RACES_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+    if(applyRaces(j)){try{localStorage.setItem(RC,JSON.stringify(j))}catch(e){}renderLinks();render();if(manual)toast('최신 대회 목록을 받았어요')}}
+  catch(e){if(manual)toast('인터넷 연결을 확인해 주세요')}
+}
+refreshRaces(false);
+$('#refresh').onclick=()=>refreshRaces(true);
+/* ---------- backup ---------- */
+$('#exp').onclick=()=>{
+  const data=JSON.stringify({app:'runhub',v:1,at:new Date().toISOString(),items:[...mine,...custom]});
+  if(window.Android&&Android.share){Android.share(data);return}
+  window.Android?(Android.copy(data),toast('백업 내용을 복사했어요')):navigator.clipboard?.writeText(data).then(()=>toast('백업 내용을 복사했어요'),()=>{$('#bk').value=data;$('#bkd').showModal()});
+};
+$('#imp').onclick=()=>{$('#bk').value='';$('#bkd').showModal()};
+$('#bkok').onclick=()=>{
+  try{const j=JSON.parse($('#bk').value);const items=Array.isArray(j)?j:j.items;if(!Array.isArray(items))throw 0;
+    const map=new Map([...mine,...custom].map(r=>[r.id,r]));items.forEach(r=>{if(r&&r.id&&r.name&&r.date)map.set(r.id,r)});
+    split([...map.values()]);lsSave();render();$('#bkd').close();toast(items.length+'개 항목을 가져왔어요')}
+  catch(e){toast('백업 형식이 아니에요')}
+};
+$('#bkx').onclick=()=>$('#bkd').close();
+}
+</script>
+</body>
+</html>
