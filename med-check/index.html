@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="약 체크">
+<meta name="theme-color" content="#fff8ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffcf5c'/%3E%3Crect x='14' y='24' width='36' height='16' rx='8' fill='%23e4572e'/%3E%3Cpath d='M32 24h10a8 8 0 0 1 0 16H32z' fill='%23fff'/%3E%3C/svg%3E">
 <title>아이 약 체크</title>
 <meta name="claude:search" content="아침과 저녁 두 번 먹는 약을 먹였는지 체크하는 공유 체크리스트입니다. 한 사람이 체크하면 같이 보는 다른 사람 화면에도 바로 반영됩니다. 오늘 상태를 큰 버튼 두 개로 보여주고, 아래에 최근 2주 기록이 나옵니다. 복약 기록, 투약 체크, 가족 공유 체크리스트라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +42,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 th{color:var(--soft);font-weight:400}
 .y{color:var(--ok);font-weight:700}.n{color:var(--soft)}
+.sharebtn{display:block;width:100%;min-height:52px;margin-top:24px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font:400 19px Jua,sans-serif;cursor:pointer}
 .note{font-size:14px;color:var(--soft);margin-top:24px}
 dialog{border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);max-width:320px}
 dialog::backdrop{background:#0006}
@@ -81,7 +87,9 @@ dialog p{margin:0 0 16px}
     <tbody id="hist"></tbody>
   </table>
 
-  <p class="note">체크한 기록은 이 페이지를 같이 쓰는 사람 모두에게 바로 보입니다. 잘못 눌렀으면 다시 눌러 취소할 수 있어요.</p>
+  <button type="button" class="sharebtn" id="share">배우자에게 링크 보내기</button>
+  <p class="note">이 링크를 가진 사람끼리 같은 기록을 봐요. 아이폰은 Safari 공유 버튼 → "홈 화면에 추가", 안드로이드는 Chrome 메뉴 → "홈 화면에 추가"로 앱처럼 쓸 수 있어요. 잘못 눌렀으면 다시 눌러 취소하세요.</p>
+  <p class="note" id="setup" hidden>관리자용: index.html 위쪽 CONFIG에 Firebase 설정을 넣어야 동작해요.</p>
 </main>
 
 <dialog id="dlg">
@@ -90,7 +98,14 @@ dialog p{margin:0 0 16px}
 </dialog>
 
 <script>
-{
+// ▼ Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹)에서 복사한 값으로 채우세요.
+const CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+(() => {
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -152,7 +167,7 @@ dialog p{margin:0 0 16px}
       if (r) { await db.doc('doses/' + id).delete(); records.delete(id); }
       else { const data = { date: today, slot, by: me, at: Date.now() }; await db.doc('doses/' + id).set(data); records.set(id, data); }
       $('msg').textContent = r ? name + ' 체크를 취소했어요.' : name + ' 약 체크 완료!';
-    } catch (e) { $('msg').textContent = '저장하지 못했어요. 권한(편집 가능)으로 공유받았는지 확인해주세요.'; }
+    } catch (e) { $('msg').textContent = '저장하지 못했어요. 인터넷 연결을 확인해주세요.'; }
     busy = false; render();
   };
   $('s-am').addEventListener('click', () => toggle('am'));
@@ -161,20 +176,46 @@ dialog p{margin:0 0 16px}
   render();
   setInterval(render, 60000);
 
-  const timer = setTimeout(() => { $('msg').textContent = '연결이 늦어지고 있어요. 로그인 상태를 확인해주세요.'; }, 10000);
+  const setup = $('setup');
+  if (!CONFIG.apiKey) { setup.hidden = false; $('msg').textContent = 'Firebase 설정이 아직 없어요.'; return; }
+
+  // 가족 공유 코드: 링크의 #뒤 값. 없으면 새로 만듭니다.
+  let home = location.hash.slice(1);
+  if (!/^[a-z0-9]{20,}$/.test(home)) {
+    try { home = localStorage.getItem('medHome') || ''; } catch (e) {}
+    if (!/^[a-z0-9]{20,}$/.test(home)) home = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    history.replaceState(null, '', '#' + home);
+  }
+  try { localStorage.setItem('medHome', home); } catch (e) {}
+
+  $('share').addEventListener('click', async () => {
+    const url = location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: '아이 약 체크', url });
+      else { await navigator.clipboard.writeText(url); $('msg').textContent = '링크를 복사했어요. 배우자에게 보내주세요.'; }
+    } catch (e) {}
+  });
+
+  const timer = setTimeout(() => { $('msg').textContent = '연결이 늦어지고 있어요. 인터넷 연결을 확인해주세요.'; }, 10000);
   (async () => {
-    const h = await claude.use('db');
-    if (!h) { clearTimeout(timer); $('msg').textContent = '저장소에 연결할 수 없어요. claude.ai에 로그인했는지 확인해주세요.'; return; }
-    db = h;
-    db.collection('doses').onSnapshot(snap => {
-      clearTimeout(timer);
-      records.clear();
-      for (const d of snap.docs) { const v = d.data(); if (v && v.date && v.slot) records.set(v.date + '_' + v.slot, v); }
-      $('msg').textContent = '실시간 연결됨 · 다른 사람이 체크해도 바로 반영돼요';
-      render();
-    }, () => { clearTimeout(timer); $('msg').textContent = '기록을 불러오지 못했어요.'; });
+    try {
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+      const fs = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+      const store = fs.initializeFirestore(initializeApp(CONFIG), { localCache: fs.persistentLocalCache() });
+      const col = fs.collection(store, 'homes', home, 'doses');
+      db = {
+        doc: path => { const id = path.split('/').pop(); const ref = fs.doc(col, id); return { set: d => fs.setDoc(ref, d), delete: () => fs.deleteDoc(ref) }; }
+      };
+      fs.onSnapshot(col, snap => {
+        clearTimeout(timer);
+        records.clear();
+        for (const d of snap.docs) { const v = d.data(); if (v && v.date && v.slot) records.set(v.date + '_' + v.slot, v); }
+        $('msg').textContent = snap.metadata.fromCache ? '오프라인 · 연결되면 자동으로 맞춰져요' : '실시간 연결됨 · 다른 사람이 체크해도 바로 반영돼요';
+        render();
+      }, () => { clearTimeout(timer); $('msg').textContent = '기록을 불러오지 못했어요.'; });
+    } catch (e) { clearTimeout(timer); $('msg').textContent = '연결에 실패했어요. 새로고침해 주세요.'; }
   })();
-}
+})();
 </script>
 </body>
 </html>
