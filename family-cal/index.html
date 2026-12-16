@@ -125,6 +125,7 @@ label.f input,label.f select,.inp{height:46px;border-radius:12px;border:1.5px so
   <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
   <div class="grid" id="grid"></div>
   <p class="msg" id="msg">불러오는 중…</p>
+  <p class="msg" id="code" style="padding-top:0"></p>
   <button type="button" class="share" id="share">배우자에게 링크 보내기</button>
   <p class="note">날짜를 누르면 그날 일정을 보고 추가·수정할 수 있어요. 이 링크를 가진 사람끼리 같은 달력을 봐요. 아이폰은 Safari 공유 버튼 → "홈 화면에 추가", 안드로이드는 Chrome 메뉴 → "홈 화면에 추가".</p>
 </main>
@@ -475,6 +476,7 @@ const CONFIG = {
     history.replaceState(null, '', '#' + home);
   }
   store('medHome', home);
+  $('code').textContent = '가족 코드 ' + home.slice(0, 6) + ' · 이 코드가 같아야 같은 달력이에요';
 
   $('share').addEventListener('click', async () => {
     const url = location.href;
