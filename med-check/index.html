@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이 약 체크</title>
+<meta name="claude:search" content="아침과 저녁 두 번 먹는 약을 먹였는지 체크하는 공유 체크리스트입니다. 한 사람이 체크하면 같이 보는 다른 사람 화면에도 바로 반영됩니다. 오늘 상태를 큰 버튼 두 개로 보여주고, 아래에 최근 2주 기록이 나옵니다. 복약 기록, 투약 체크, 가족 공유 체크리스트라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1a1712);--ink:light-dark(#2b2118,#f4ead9);--soft:light-dark(#7a6a58,#b8a890);--am:light-dark(#ffcf5c,#e0a92a);--pm:light-dark(#3d4f9a,#5d70c4);--ok:#e4572e;--card:light-dark(#fff,#262119);--line:light-dark(#efe2cc,#3a3226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:400 38px/1.05 Jua,sans-serif;margin:8px 0 4px}
+h2{font:400 24px/1.1 Jua,sans-serif;margin:32px 0 10px}
+.sub{color:var(--soft);margin:0 0 18px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.who button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.who button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.who input{height:44px;font-size:16px;padding:0 12px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:9em}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.slot{position:relative;border:0;border-radius:24px;padding:20px 16px;min-height:230px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;color:#2b2118;background:var(--am);transition:transform .15s}
+.slot.pm{background:var(--pm);color:#fff}
+.slot:active{transform:scale(.97)}
+.slot:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.slot .t{font:400 30px/1 Jua,sans-serif}
+.slot svg{width:64px;height:64px}
+.slot .st{font-size:16px}
+.slot .big{font:400 22px/1.2 Jua,sans-serif}
+.slot .stamp{position:absolute;top:14px;right:14px;width:62px;height:62px;border-radius:50%;border:4px solid var(--ok);color:var(--ok);background:#fff;display:none;place-items:center;font:400 20px Jua,sans-serif;transform:rotate(-12deg)}
+.slot.done .stamp{display:grid}
+.slot.late:not(.done){box-shadow:0 0 0 4px var(--ok)}
+.msg{min-height:1.6em;color:var(--soft);font-size:15px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{color:var(--soft);font-weight:400}
+.y{color:var(--ok);font-weight:700}.n{color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:24px}
+dialog{border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);max-width:320px}
+dialog::backdrop{background:#0006}
+dialog p{margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.row button{min-height:44px;padding:0 18px;border-radius:22px;border:0;font:inherit;cursor:pointer;background:var(--line);color:var(--ink)}
+.row .go{background:var(--ok);color:#fff}
+@media(prefers-reduced-motion:reduce){.slot{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>오늘 약 먹었나요?</h1>
+  <p class="sub" id="today"></p>
+
+  <div class="who" id="who">
+    <span>체크하는 사람</span>
+    <button type="button" data-n="엄마">엄마</button>
+    <button type="button" data-n="아빠">아빠</button>
+    <input id="other" placeholder="직접 입력" aria-label="이름 직접 입력">
+  </div>
+
+  <div class="slots">
+    <button class="slot am" id="s-am" type="button">
+      <span class="stamp">완료</span>
+      <span class="t">아침 8시</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g></svg>
+      <span><span class="big">아직 안 먹었어요</span><br><span class="st">눌러서 체크</span></span>
+    </button>
+    <button class="slot pm" id="s-pm" type="button">
+      <span class="stamp">완료</span>
+      <span class="t">저녁 8시</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#ffe9a8"/><circle cx="16" cy="14" r="2" fill="#ffe9a8"/><circle cx="54" cy="22" r="1.6" fill="#ffe9a8"/></svg>
+      <span><span class="big">아직 안 먹었어요</span><br><span class="st">눌러서 체크</span></span>
+    </button>
+  </div>
+  <p class="msg" id="msg">불러오는 중…</p>
+
+  <h2>최근 2주 기록</h2>
+  <table>
+    <thead><tr><th>날짜</th><th>아침</th><th>저녁</th></tr></thead>
+    <tbody id="hist"></tbody>
+  </table>
+
+  <p class="note">체크한 기록은 이 페이지를 같이 쓰는 사람 모두에게 바로 보입니다. 잘못 눌렀으면 다시 눌러 취소할 수 있어요.</p>
+</main>
+
+<dialog id="dlg">
+  <p id="dlgText"></p>
+  <div class="row"><button type="button" id="no">아니요</button><button type="button" class="go" id="yes">확인</button></div>
+</dialog>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const days = ['일','월','화','수','목','금','토'];
+  const label = s => { const [y, m, d] = s.split('-').map(Number); const dt = new Date(y, m - 1, d); return m + '/' + d + ' (' + days[dt.getDay()] + ')'; };
+
+  let me = '';
+  try { me = localStorage.getItem('medWho') || ''; } catch (e) {}
+  const records = new Map(); // id -> data
+  let db = null, busy = false, today = ymd(new Date());
+
+  const setWho = n => {
+    me = n.trim();
+    try { localStorage.setItem('medWho', me); } catch (e) {}
+    for (const b of document.querySelectorAll('#who button')) b.setAttribute('aria-pressed', b.dataset.n === me);
+    if (!['엄마','아빠'].includes(me)) $('other').value = me;
+  };
+  for (const b of document.querySelectorAll('#who button')) b.addEventListener('click', () => { setWho(b.dataset.n); $('other').value = ''; });
+  $('other').addEventListener('change', e => setWho(e.target.value));
+  setWho(me);
+
+  const ask = text => new Promise(res => {
+    const d = $('dlg'); $('dlgText').textContent = text;
+    const done = v => { d.close(); $('yes').onclick = $('no').onclick = null; res(v); };
+    $('yes').onclick = () => done(true); $('no').onclick = () => done(false);
+    d.showModal();
+  });
+
+  const render = () => {
+    today = ymd(new Date());
+    const now = new Date();
+    $('today').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+    for (const slot of ['am', 'pm']) {
+      const el = $('s-' + slot), r = records.get(today + '_' + slot);
+      el.classList.toggle('done', !!r);
+      el.classList.toggle('late', now.getHours() >= (slot === 'am' ? 9 : 21));
+      el.querySelector('.big').textContent = r ? hm(r.at) + ' 먹었어요' : '아직 안 먹었어요';
+      el.querySelector('.st').textContent = r ? (r.by || '누군가') + ' 체크' : '눌러서 체크';
+    }
+    const rows = [];
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i); const k = ymd(d);
+      const cell = s => { const r = records.get(k + '_' + s); return r ? '<td class="y">✓ ' + hm(r.at) + ' · ' + esc(r.by || '') + '</td>' : '<td class="n">—</td>'; };
+      rows.push('<tr><td>' + label(k) + '</td>' + cell('am') + cell('pm') + '</tr>');
+    }
+    $('hist').innerHTML = rows.join('');
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const toggle = async slot => {
+    if (!db) { $('msg').textContent = '아직 연결되지 않았어요. 잠시 후 다시 눌러주세요.'; return; }
+    if (busy) return;
+    if (!me) { $('msg').textContent = '먼저 체크하는 사람을 골라주세요.'; $('who').scrollIntoView({block:'center'}); return; }
+    const id = today + '_' + slot, r = records.get(id), name = slot === 'am' ? '아침' : '저녁';
+    if (r && !(await ask(name + ' 체크를 취소할까요? (' + (r.by || '') + ' ' + hm(r.at) + ')'))) return;
+    busy = true;
+    try {
+      if (r) { await db.doc('doses/' + id).delete(); records.delete(id); }
+      else { const data = { date: today, slot, by: me, at: Date.now() }; await db.doc('doses/' + id).set(data); records.set(id, data); }
+      $('msg').textContent = r ? name + ' 체크를 취소했어요.' : name + ' 약 체크 완료!';
+    } catch (e) { $('msg').textContent = '저장하지 못했어요. 권한(편집 가능)으로 공유받았는지 확인해주세요.'; }
+    busy = false; render();
+  };
+  $('s-am').addEventListener('click', () => toggle('am'));
+  $('s-pm').addEventListener('click', () => toggle('pm'));
+
+  render();
+  setInterval(render, 60000);
+
+  const timer = setTimeout(() => { $('msg').textContent = '연결이 늦어지고 있어요. 로그인 상태를 확인해주세요.'; }, 10000);
+  (async () => {
+    const h = await claude.use('db');
+    if (!h) { clearTimeout(timer); $('msg').textContent = '저장소에 연결할 수 없어요. claude.ai에 로그인했는지 확인해주세요.'; return; }
+    db = h;
+    db.collection('doses').onSnapshot(snap => {
+      clearTimeout(timer);
+      records.clear();
+      for (const d of snap.docs) { const v = d.data(); if (v && v.date && v.slot) records.set(v.date + '_' + v.slot, v); }
+      $('msg').textContent = '실시간 연결됨 · 다른 사람이 체크해도 바로 반영돼요';
+      render();
+    }, () => { clearTimeout(timer); $('msg').textContent = '기록을 불러오지 못했어요.'; });
+  })();
+}
+</script>
+</body>
+</html>
