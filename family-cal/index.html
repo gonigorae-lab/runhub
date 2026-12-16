@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가족 달력">
+<meta name="theme-color" content="#fbf7f0">
+<title>우리집 달력</title>
+<meta name="claude:search" content="가족이 함께 쓰는 월간 달력입니다. 날짜마다 엄마, 아빠, 아이 줄이 따로 있어 각자 일정을 적으면 다른 가족 화면에도 바로 보입니다. 매일·매주·격주·매월 반복, 여행 기간 비우기, 수정 기록과 삭제 복원을 지원합니다. 공유 캘린더, 가족 스케줄표라고도 부릅니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fdb'/%3E%3Crect x='12' y='18' width='40' height='34' rx='6' fill='%23fff'/%3E%3Crect x='12' y='18' width='40' height='10' rx='5' fill='%23e4572e'/%3E%3Crect x='18' y='34' width='10' height='4' rx='2' fill='%232f6fdb'/%3E%3Crect x='18' y='42' width='20' height='4' rx='2' fill='%231f9e89'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#16140f);--ink:light-dark(#241d15,#f3ebdd);--soft:light-dark(#786a59,#b5a690);--card:light-dark(#fff,#221e17);--line:light-dark(#ece2d2,#352e24);--acc:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:12px 6px 40px}
+header{display:flex;align-items:center;gap:6px;padding:0 6px}
+h1{font:400 30px/1.05 Jua,sans-serif;margin:0;flex:1}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font:400 22px/1 Jua,sans-serif}
+.today-btn{height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font:400 16px Jua,sans-serif}
+.people{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 6px 8px;font-size:14px}
+.people span{display:flex;align-items:center;gap:5px}
+.people i{width:14px;height:14px;border-radius:4px}
+.tools{display:flex;gap:6px;overflow-x:auto;padding:0 6px 10px}
+.tools button{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wk{font-size:13px;color:var(--soft);text-align:center;margin-bottom:3px}
+.wk span:first-child{color:var(--acc)}
+.cell{background:var(--card);border:0;border-radius:8px;padding:3px 2px 4px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.cell.out{opacity:.35}
+.cell .n{font-size:13px;padding-left:3px;line-height:1.3}
+.cell.sun .n{color:var(--acc)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.today .n{font-family:Jua,sans-serif}
+.r{height:17px;border-radius:4px;font-size:11px;line-height:17px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;background:color-mix(in srgb,var(--c) 7%,transparent)}
+.r.has{background:color-mix(in srgb,var(--c) 26%,transparent);border-left:3px solid var(--c)}
+.r.away{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 4px,transparent 4px 8px);color:var(--soft)}
+.r em{font-style:normal;color:var(--soft)}
+@media(min-width:700px){.cell{min-height:120px}.r{font-size:13px;height:20px;line-height:20px}}
+.msg{font-size:14px;color:var(--soft);padding:8px 6px 0;min-height:1.6em}
+.share{display:block;width:calc(100% - 12px);margin:18px 6px 0;min-height:52px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font:400 19px Jua,sans-serif}
+.note{font-size:14px;color:var(--soft);margin:14px 6px 0}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520px,100%);max-height:92dvh;border-radius:20px;margin:auto}
+dialog::backdrop{background:#0007}
+.sheet{padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{font:400 24px Jua,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.sheet h3 span{flex:1}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--line);font-size:20px;flex:none}
+.sec{border-left:4px solid var(--c);padding:4px 0 4px 10px}
+.sec h4{margin:0 0 6px;font:400 18px Jua,sans-serif;display:flex;align-items:center}
+.sec h4 span{flex:1}
+.add{border:0;background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:16px;height:34px;padding:0 12px;font-size:14px}
+.ev{display:flex;gap:8px;align-items:center;width:100%;border:0;background:var(--bg);border-radius:12px;padding:9px 10px;margin-bottom:6px;text-align:left;min-height:44px}
+.ev b{font-weight:400;font-family:Jua,sans-serif;font-size:15px;flex:none;color:var(--soft)}
+.ev span{flex:1}
+.ev small,.tag{font-size:12px;color:var(--soft);flex:none}
+.tag.ed{color:var(--acc)}
+.ev.skip{opacity:.6}.ev.skip span{text-decoration:line-through}
+.mini{border:0;background:var(--line);border-radius:14px;height:32px;padding:0 10px;font-size:13px;flex:none}
+.awayb{font-size:14px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 6px,transparent 6px 12px);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.empty{font-size:14px;color:var(--soft);margin:0 0 6px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+label.f input,label.f select,.inp{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btns button{min-height:46px;padding:0 18px;border-radius:23px;border:0;background:var(--line);font-size:16px}
+.btns .go{background:var(--ink);color:var(--bg);font-family:Jua,sans-serif;font-size:17px}
+.btns .del{background:transparent;color:var(--acc);margin-right:auto}
+.scope{background:var(--bg);border-radius:12px;padding:10px}
+.hist{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
+.hist p{margin:0 0 6px}
+.hist b{color:var(--ink);font-weight:400}
+.log{display:flex;flex-direction:column;gap:8px}
+.log .it{background:var(--bg);border-radius:12px;padding:10px;font-size:14px;display:flex;gap:8px;align-items:center}
+.log .it div{flex:1}
+.log .it small{display:block;color:var(--soft)}
+.kid{display:flex;gap:6px;align-items:center}
+.kid .inp{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <button type="button" class="nav" id="prev" aria-label="이전 달">‹</button>
+    <h1 id="mon">달력</h1>
+    <button type="button" class="nav" id="next" aria-label="다음 달">›</button>
+    <button type="button" class="today-btn" id="toToday">오늘</button>
+  </header>
+  <div class="people" id="people"></div>
+  <div class="tools">
+    <button type="button" id="bAway">✈ 부재 기간</button>
+    <button type="button" id="bLog">변경 기록</button>
+    <button type="button" id="bSet">가족·설정</button>
+  </div>
+  <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="grid" id="grid"></div>
+  <p class="msg" id="msg">불러오는 중…</p>
+  <button type="button" class="share" id="share">배우자에게 링크 보내기</button>
+  <p class="note">날짜를 누르면 그날 일정을 보고 추가·수정할 수 있어요. 이 링크를 가진 사람끼리 같은 달력을 봐요. 아이폰은 Safari 공유 버튼 → "홈 화면에 추가", 안드로이드는 Chrome 메뉴 → "홈 화면에 추가".</p>
+</main>
+
+<dialog id="dDay"><div class="sheet" id="daySheet"></div></dialog>
+<dialog id="dEdit"><form class="sheet" id="editForm"></form></dialog>
+<dialog id="dAway"><div class="sheet" id="awaySheet"></div></dialog>
+<dialog id="dLog"><div class="sheet" id="logSheet"></div></dialog>
+<dialog id="dSet"><div class="sheet" id="setSheet"></div></dialog>
+<dialog id="dAsk"><div class="sheet"><p id="askText" style="margin:0"></p><div class="btns"><button type="button" id="askNo">아니요</button><button type="button" class="go" id="askYes">확인</button></div></div></dialog>
+
+<script>
+const CONFIG = {
+  apiKey: "AIzaSyAc8BmWrnsTMDxXu5QiZsqttK8VbhnBGLo",
+  authDomain: "med-check-715f6.firebaseapp.com",
+  projectId: "med-check-715f6",
+  appId: "1:405329568476:web:04c3d435fc2757d6dd4a19"
+};
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const WD = ['일','월','화','수','목','금','토'];
+  const md = k => { const d = parse(k); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; };
+  const when = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join('');
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+  const KCOL = ['#1f9e89', '#9b5de5', '#f08c00', '#d6336c', '#0c8599'];
+  const REP = { none: '반복 안 함', daily: '매일', weekly: '매주', biweekly: '격주', monthly: '매월' };
+
+  // ---------- 상태 ----------
+  let cfg = { p1: '아빠', p2: '엄마', kids: [{ id: 'k1', name: '아이' }] };
+  const events = new Map(), aways = new Map();
+  let me = store('calMe') || '';
+  let today = ymd(new Date()), viewY = new Date().getFullYear(), viewM = new Date().getMonth();
+  let api = null, dayK = '';
+
+  const people = () => [
+    { id: 'p1', name: cfg.p1, c: '#2f6fdb' },
+    { id: 'p2', name: cfg.p2, c: '#e4572e' },
+    ...cfg.kids.filter(k => !k.gone).map((k, i) => ({ id: k.id, name: k.name, c: KCOL[i % KCOL.length] }))
+  ];
+  const person = id => people().find(p => p.id === id) || { id, name: '(삭제된 자녀)', c: '#999' };
+  const myName = () => me === 'p1' ? cfg.p1 : me === 'p2' ? cfg.p2 : '';
+
+  // ---------- 반복 계산 ----------
+  const weekStart = k => { const d = parse(k); d.setDate(d.getDate() - d.getDay()); return d; };
+  const occurs = (e, k) => {
+    if (e.deleted || k < e.date || (e.until && k > e.until)) return false;
+    const d = parse(k), s = parse(e.date), r = e.repeat || 'none';
+    if (r === 'none') return k === e.date;
+    if (r === 'daily') return true;
+    if (r === 'weekly' || r === 'biweekly') {
+      if (!(e.days || [s.getDay()]).includes(d.getDay())) return false;
+      return r === 'weekly' || Math.round((weekStart(k) - weekStart(e.date)) / 6048e5) % 2 === 0;
+    }
+    if (r === 'monthly') return d.getDate() === s.getDate();
+    return false;
+  };
+  const awayOf = (pid, k) => [...aways.values()].find(a => !a.deleted && a.who.includes(pid) && k >= a.from && k <= a.to);
+  // 그날 그 사람 일정: {list, skipped, away}
+  const dayItems = (pid, k) => {
+    const list = [], skipped = [];
+    for (const e of events.values()) {
+      if (e.who !== pid || !occurs(e, k)) continue;
+      ((e.ex || []).includes(k) ? skipped : list).push(e);
+    }
+    const byTime = (a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1;
+    return { list: list.sort(byTime), skipped, away: awayOf(pid, k) };
+  };
+  const repText = e => {
+    const r = e.repeat || 'none';
+    if (r === 'none') return '';
+    let t = REP[r];
+    if (r === 'weekly' || r === 'biweekly') t += ' ' + (e.days || []).slice().sort().map(i => WD[i]).join('·');
+    if (r === 'monthly') t += ' ' + parse(e.date).getDate() + '일';
+    if (e.until) t += ' ~' + md(e.until);
+    return t;
+  };
+  const summary = e => '[' + person(e.who).name + '] ' + (e.time ? e.time + ' ' : '') + e.title + (repText(e) ? ' (' + repText(e) + ')' : '');
+
+  // ---------- 달력 그리기 ----------
+  const renderMonth = () => {
+    today = ymd(new Date());
+    const ps = people();
+    $('mon').textContent = (viewY !== new Date().getFullYear() ? viewY + '년 ' : '') + (viewM + 1) + '월';
+    $('people').innerHTML = ps.map(p => '<span><i style="background:' + p.c + '"></i>' + esc(p.name) + '</span>').join('');
+    const first = new Date(viewY, viewM, 1), start = new Date(first); start.setDate(1 - first.getDay());
+    const weeks = Math.ceil((first.getDay() + new Date(viewY, viewM + 1, 0).getDate()) / 7);
+    const cells = [];
+    for (let i = 0; i < weeks * 7; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d);
+      const rows = ps.map(p => {
+        const it = dayItems(p.id, k);
+        if (it.away) return '<div class="r away" style="--c:' + p.c + '">✈</div>';
+        if (!it.list.length) return '<div class="r" style="--c:' + p.c + '"></div>';
+        return '<div class="r has" style="--c:' + p.c + '">' + (it.list.length > 1 ? '<em>' + it.list.length + '</em> ' : '') + esc(it.list[0].title) + '</div>';
+      }).join('');
+      cells.push('<button type="button" class="cell' + (d.getMonth() !== viewM ? ' out' : '') + (d.getDay() === 0 ? ' sun' : '') + (k === today ? ' today' : '') + '" data-k="' + k + '" aria-label="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일"><span class="n">' + d.getDate() + '</span>' + rows + '</button>');
+    }
+    $('grid').innerHTML = cells.join('');
+  };
+
+  // ---------- 날짜 상세 ----------
+  const renderDay = () => {
+    const k = dayK, d = parse(k);
+    const secs = people().map(p => {
+      const it = dayItems(p.id, k);
+      let body = '';
+      if (it.away) body += '<div class="awayb">✈ 부재' + (it.away.memo ? ' · ' + esc(it.away.memo) : '') + ' (' + md(it.away.from) + '~' + md(it.away.to) + ')<br><small>이 기간 일정 ' + it.list.length + '개는 숨겨져 있어요. 부재를 해제하면 돌아와요.</small></div>';
+      else {
+        body += it.list.map(e => '<button type="button" class="ev" data-id="' + e.id + '"><b>' + esc(e.time || '종일') + '</b><span>' + esc(e.title) + '</span>' + (repText(e) ? '<small>↻</small>' : '') + ((e.hist || []).some(h => h.act !== '생성') ? '<span class="tag ed">수정됨</span>' : '') + '</button>').join('');
+        if (!it.list.length) body += '<p class="empty">일정 없음</p>';
+      }
+      body += it.skipped.map(e => '<div class="ev skip"><b>' + esc(e.time || '종일') + '</b><span>' + esc(e.title) + '</span><button type="button" class="mini" data-unskip="' + e.id + '">이 날 되돌리기</button></div>').join('');
+      return '<div class="sec" style="--c:' + p.c + '"><h4><span>' + esc(p.name) + '</span><button type="button" class="add" data-add="' + p.id + '">+ 추가</button></h4>' + body + '</div>';
+    }).join('');
+    $('daySheet').innerHTML = '<h3><span>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일' + (k === today ? ' · 오늘' : '') + '</span><button type="button" class="x" data-close aria-label="닫기">✕</button></h3>' + secs;
+  };
+  $('grid').addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c) return; dayK = c.dataset.k; renderDay(); $('dDay').showModal(); });
+  $('daySheet').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.add) openEdit(null, t.dataset.add);
+    else if (t.dataset.id) openEdit(events.get(t.dataset.id));
+    else if (t.dataset.unskip) {
+      const ev = events.get(t.dataset.unskip);
+      await save('events', ev.id, { ...ev, ex: (ev.ex || []).filter(x => x !== dayK) }, md(dayK) + ' 되돌림', summary(ev) + ' · ' + md(dayK) + ' 뺀 것 취소');
+    }
+  });
+
+  // ---------- 저장 / 기록 ----------
+  const needMe = () => { if (me) return false; if (!api) { $('msg').textContent = '아직 연결되지 않았어요.'; return true; } openSet('먼저 "나는 누구"를 골라 주세요. 기록에 이름이 남아요.'); return true; };
+  const save = async (coll, id, data, act, prev) => {
+    if (!api) { $('msg').textContent = '아직 연결되지 않았어요.'; return false; }
+    const hist = [...(data.hist || []), { by: myName(), at: Date.now(), act, prev: prev || '' }].slice(-30);
+    try { await api.set(coll, id, { ...data, id, hist }); return true; }
+    catch (e) { $('msg').textContent = '저장하지 못했어요. 인터넷 연결을 확인해 주세요.'; return false; }
+  };
+  const ask = text => new Promise(res => {
+    $('askText').textContent = text;
+    const done = v => { $('dAsk').close(); $('askYes').onclick = $('askNo').onclick = null; res(v); };
+    $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false);
+    $('dAsk').showModal();
+  });
+
+  // ---------- 일정 편집 ----------
+  let edit = null; // {ev, who, repeat, days, scope}
+  const openEdit = (ev, who) => {
+    if (needMe()) return;
+    const series = ev && (ev.repeat || 'none') !== 'none';
+    edit = { ev, who: ev ? ev.who : who, repeat: ev ? ev.repeat || 'none' : 'none', days: ev ? (ev.days || [parse(ev.date).getDay()]) : [parse(dayK).getDay()], scope: series ? 'one' : 'all' };
+    $('editForm').innerHTML = ''; renderEdit(); $('dEdit').showModal();
+  };
+  const renderEdit = () => {
+    const { ev, who, repeat, days, scope } = edit, series = ev && (ev.repeat || 'none') !== 'none';
+    const f = $('editForm');
+    const keep = id => f.querySelector('#' + id)?.value;
+    const title = keep('fTitle') ?? (ev ? ev.title : ''), time = keep('fTime') ?? (ev ? ev.time || '' : '');
+    const date = keep('fDate') ?? (ev && scope === 'all' ? ev.date : dayK), until = keep('fUntil') ?? (ev ? ev.until || '' : '');
+    const showRep = !(series && scope === 'one');
+    f.innerHTML =
+      '<h3><span>' + (ev ? '일정 수정' : '일정 추가') + '</span><button type="button" class="x" data-close aria-label="닫기">✕</button></h3>' +
+      (series ? '<div class="scope"><div class="chips">' +
+        '<button type="button" class="chip" data-scope="one" aria-pressed="' + (scope === 'one') + '">' + md(dayK) + ' 이 날만</button>' +
+        '<button type="button" class="chip" data-scope="all" aria-pressed="' + (scope === 'all') + '">반복 전체</button></div></div>' : '') +
+      '<div class="chips">' + people().map(p => '<button type="button" class="chip" style="--c:' + p.c + '" data-who="' + p.id + '" aria-pressed="' + (who === p.id) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
+      '<label class="f">무엇을<input id="fTitle" maxlength="60" required placeholder="예: 수영, 병원, 야근" value="' + esc(title) + '"></label>' +
+      '<div class="two"><label class="f">' + (showRep && repeat !== 'none' ? '시작 날짜' : '날짜') + '<input type="date" id="fDate" value="' + esc(date) + '"' + (series && scope === 'one' ? ' disabled' : '') + '></label>' +
+      '<label class="f">시간 (비우면 종일)<input type="time" id="fTime" value="' + esc(time) + '"></label></div>' +
+      (showRep ? '<label class="f">반복</label><div class="chips">' + Object.entries(REP).map(([k, v]) => '<button type="button" class="chip" data-rep="' + k + '" aria-pressed="' + (repeat === k) + '">' + v + '</button>').join('') + '</div>' +
+        ((repeat === 'weekly' || repeat === 'biweekly') ? '<label class="f">요일</label><div class="chips">' + WD.map((w, i) => '<button type="button" class="chip" data-day="' + i + '" aria-pressed="' + days.includes(i) + '">' + w + '</button>').join('') + '</div>' : '') +
+        (repeat !== 'none' ? '<label class="f">끝나는 날 (비우면 계속)<input type="date" id="fUntil" value="' + esc(until) + '"></label>' : '') : '') +
+      '<div class="btns">' + (ev ? '<button type="button" class="del" id="fDel">' + (series && scope === 'one' ? '이 날만 빼기' : '삭제') + '</button>' : '') +
+      '<button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>' +
+      (ev && (ev.hist || []).length ? '<div class="hist"><p><b>수정 기록</b></p>' + ev.hist.slice().reverse().map(h => '<p><b>' + esc(h.by || '누군가') + '</b> · ' + when(h.at) + ' · ' + esc(h.act) + (h.prev ? '<br>이전: ' + esc(h.prev) : '') + '</p>').join('') + '</div>' : '');
+  };
+  $('editForm').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const d = t.dataset;
+    if (d.scope) { edit.scope = d.scope; $('fDate')?.remove(); }
+    else if (d.who) edit.who = d.who;
+    else if (d.rep) edit.repeat = d.rep;
+    else if (d.day) { const i = +d.day; edit.days = edit.days.includes(i) ? edit.days.filter(x => x !== i) : [...edit.days, i]; if (!edit.days.length) edit.days = [i]; }
+    else if (t.id === 'fDel') { await removeEv(); return; }
+    else return;
+    renderEdit();
+  });
+  const removeEv = async () => {
+    const { ev, scope } = edit, series = (ev.repeat || 'none') !== 'none';
+    if (series && scope === 'one') {
+      if (await save('events', ev.id, { ...ev, ex: [...new Set([...(ev.ex || []), dayK])] }, md(dayK) + ' 하루 뺌', summary(ev))) $('dEdit').close();
+    } else if (await ask('"' + ev.title + '"' + (series ? ' 반복 일정 전체를' : '을(를)') + ' 삭제할까요? 변경 기록에서 되돌릴 수 있어요.')) {
+      if (await save('events', ev.id, { ...ev, deleted: true }, '삭제', summary(ev))) $('dEdit').close();
+    }
+  };
+  $('editForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = $('editForm'), title = f.querySelector('#fTitle').value.trim(), time = f.querySelector('#fTime').value;
+    if (!title) return;
+    const { ev, who, scope } = edit, series = ev && (ev.repeat || 'none') !== 'none';
+    let ok;
+    if (series && scope === 'one') {
+      // 반복 중 하루만 바꾸기: 그 날을 빼고, 그 날짜에 단일 일정을 새로 만듦
+      const nid = rid();
+      ok = await save('events', ev.id, { ...ev, ex: [...new Set([...(ev.ex || []), dayK])] }, md(dayK) + ' 하루만 변경', summary(ev)) &&
+        await save('events', nid, { who, title, time, date: dayK, repeat: 'none', from: ev.id }, '생성', md(dayK) + ' 하루만 변경 · 원래: ' + summary(ev));
+    } else {
+      const date = f.querySelector('#fDate').value || dayK, rep = edit.repeat;
+      const data = { ...(ev || {}), who, title, time, date, repeat: rep, days: (rep === 'weekly' || rep === 'biweekly') ? edit.days : [], until: rep !== 'none' ? (f.querySelector('#fUntil')?.value || '') : '' };
+      ok = ev ? await save('events', ev.id, data, '수정', summary(ev)) : await save('events', rid(), data, '생성', '');
+    }
+    if (ok) $('dEdit').close();
+  });
+
+  // ---------- 부재 기간 ----------
+  let awayDraft = null;
+  const renderAway = () => {
+    const list = [...aways.values()].filter(a => !a.deleted).sort((a, b) => a.from < b.from ? -1 : 1);
+    const dr = awayDraft;
+    $('awaySheet').innerHTML = '<h3><span>✈ 부재 기간</span><button type="button" class="x" data-close aria-label="닫기">✕</button></h3>' +
+      '<p class="empty">여행 등으로 빠지는 기간과 사람을 고르면 그 기간 일정이 비워져요. 해제하면 원래대로 돌아와요.</p>' +
+      (list.length ? '<div class="log">' + list.map(a => '<div class="it"><div>' + a.who.map(w => esc(person(w).name)).join(', ') + ' · ' + md(a.from) + ' ~ ' + md(a.to) + (a.memo ? '<small>' + esc(a.memo) + '</small>' : '') + '<small>' + esc(a.hist?.[0]?.by || '') + ' 등록</small></div><button type="button" class="mini" data-off="' + a.id + '">해제</button></div>').join('') + '</div>' : '') +
+      '<div class="scope" style="display:flex;flex-direction:column;gap:10px"><b style="font-family:Jua,sans-serif;font-weight:400">새 부재 등록</b>' +
+      '<div class="chips">' + people().map(p => '<button type="button" class="chip" style="--c:' + p.c + '" data-aw="' + p.id + '" aria-pressed="' + dr.who.includes(p.id) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
+      '<div class="two"><label class="f">시작<input type="date" id="aFrom" value="' + esc(dr.from) + '"></label><label class="f">끝<input type="date" id="aTo" value="' + esc(dr.to) + '"></label></div>' +
+      '<label class="f">메모 (선택)<input id="aMemo" maxlength="40" placeholder="예: 제주 여행" value="' + esc(dr.memo) + '"></label>' +
+      '<div class="btns"><button type="button" class="go" id="aSave">등록</button></div></div>';
+  };
+  const syncDraft = () => { const g = id => $(id)?.value; if (g('aFrom') !== undefined) Object.assign(awayDraft, { from: g('aFrom'), to: g('aTo'), memo: g('aMemo') }); };
+  $('bAway').addEventListener('click', () => { if (needMe()) return; awayDraft = { who: [], from: today, to: today, memo: '' }; renderAway(); $('dAway').showModal(); });
+  $('awaySheet').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    syncDraft();
+    if (t.dataset.aw) { const w = t.dataset.aw; awayDraft.who = awayDraft.who.includes(w) ? awayDraft.who.filter(x => x !== w) : [...awayDraft.who, w]; renderAway(); }
+    else if (t.dataset.off) { const a = aways.get(t.dataset.off); await save('aways', a.id, { ...a, deleted: true }, '부재 해제', awayText(a)); renderAway(); }
+    else if (t.id === 'aSave') {
+      const { who, from, to, memo } = awayDraft;
+      if (!who.length) { $('msg').textContent = '부재할 사람을 골라 주세요.'; return; }
+      if (!from || !to || to < from) { $('msg').textContent = '기간을 확인해 주세요.'; return; }
+      const a = { who, from, to, memo: memo.trim() };
+      if (await save('aways', rid(), a, '부재 등록', '')) { awayDraft = { who: [], from: today, to: today, memo: '' }; renderAway(); }
+    }
+  });
+  const awayText = a => '✈ ' + a.who.map(w => person(w).name).join(', ') + ' ' + md(a.from) + '~' + md(a.to) + (a.memo ? ' ' + a.memo : '');
+
+  // ---------- 변경 기록 (삭제 복원) ----------
+  const renderLog = () => {
+    const items = [];
+    for (const e of events.values()) for (const h of e.hist || []) items.push({ h, kind: 'events', doc: e, label: summary(e) });
+    for (const a of aways.values()) for (const h of a.hist || []) items.push({ h, kind: 'aways', doc: a, label: awayText(a) });
+    items.sort((a, b) => b.h.at - a.h.at);
+    const restorable = it => it.doc.deleted && it.h === it.doc.hist[it.doc.hist.length - 1];
+    $('logSheet').innerHTML = '<h3><span>변경 기록</span><button type="button" class="x" data-close aria-label="닫기">✕</button></h3>' +
+      (items.length ? '<div class="log">' + items.slice(0, 150).map(it => '<div class="it"><div><b style="font-weight:400;font-family:Jua,sans-serif">' + esc(it.h.by || '누군가') + '</b> · ' + esc(it.h.act) + '<small>' + when(it.h.at) + '</small><small>' + esc(it.h.prev ? '이전: ' + it.h.prev : it.label) + '</small></div>' +
+        (restorable(it) ? '<button type="button" class="mini" data-restore="' + it.kind + ':' + it.doc.id + '">되돌리기</button>' : '') + '</div>').join('') + '</div>' : '<p class="empty">아직 기록이 없어요.</p>');
+  };
+  $('bLog').addEventListener('click', () => { renderLog(); $('dLog').showModal(); });
+  $('logSheet').addEventListener('click', async e => {
+    const t = e.target.closest('[data-restore]'); if (!t) return;
+    if (needMe()) return;
+    const [kind, id] = t.dataset.restore.split(':'), doc = (kind === 'events' ? events : aways).get(id);
+    await save(kind, id, { ...doc, deleted: false }, kind === 'events' ? '삭제 되돌림' : '부재 다시 적용', '');
+    renderLog();
+  });
+
+  // ---------- 가족 / 설정 ----------
+  let setNote = '';
+  const openSet = note => { setNote = note || ''; renderSet(); $('dSet').showModal(); };
+  const renderSet = () => {
+    $('setSheet').innerHTML = '<h3><span>가족·설정</span><button type="button" class="x" data-close aria-label="닫기">✕</button></h3>' +
+      (setNote ? '<p style="margin:0;color:var(--acc)">' + esc(setNote) + '</p>' : '') +
+      '<label class="f">나는 누구 (이 폰)</label><div class="chips">' +
+      ['p1', 'p2'].map(id => '<button type="button" class="chip" style="--c:' + person(id).c + '" data-me="' + id + '" aria-pressed="' + (me === id) + '">' + esc(person(id).name) + '</button>').join('') + '</div>' +
+      '<label class="f">어른 이름<div class="two"><input class="inp" id="sP1" maxlength="10" value="' + esc(cfg.p1) + '"><input class="inp" id="sP2" maxlength="10" value="' + esc(cfg.p2) + '"></div></label>' +
+      '<label class="f">자녀</label>' + cfg.kids.map((k, i) => k.gone ? '' : '<div class="kid"><input class="inp" data-kid="' + i + '" maxlength="10" value="' + esc(k.name) + '"><button type="button" class="mini" data-rmkid="' + i + '">빼기</button></div>').join('') +
+      '<button type="button" class="add" style="--c:#1f9e89;align-self:flex-start" id="sAddKid">+ 자녀 추가</button>' +
+      '<div class="btns"><button type="button" data-close>닫기</button><button type="button" class="go" id="sSave">이름 저장</button></div>';
+  };
+  $('bSet').addEventListener('click', () => openSet());
+  $('setSheet').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const pull = () => { cfg = { ...cfg, p1: $('sP1').value.trim() || '아빠', p2: $('sP2').value.trim() || '엄마', kids: cfg.kids.map((k, i) => { const el = $('setSheet').querySelector('[data-kid="' + i + '"]'); return el ? { ...k, name: el.value.trim() || k.name } : k; }) }; };
+    if (t.dataset.me) { me = t.dataset.me; store('calMe', me); setNote = ''; renderSet(); renderMonth(); }
+    else if (t.id === 'sAddKid') { pull(); cfg.kids = [...cfg.kids, { id: 'k' + rid().slice(0, 6), name: '아이' + (cfg.kids.filter(k => !k.gone).length + 1) }]; renderSet(); }
+    else if (t.dataset.rmkid) {
+      const k = cfg.kids[+t.dataset.rmkid];
+      if (await ask(k.name + '을(를) 달력에서 뺄까요? 일정은 남아 있고, 다시 추가할 수는 없어요.')) { pull(); cfg.kids[+t.dataset.rmkid] = { ...k, gone: true }; renderSet(); }
+    }
+    else if (t.id === 'sSave') {
+      if (needMe()) return;
+      pull();
+      if (await save('calcfg', 'main', cfg, '가족 이름 변경', '')) { $('dSet').close(); $('msg').textContent = '저장했어요.'; }
+    }
+  });
+
+  // ---------- 공통 ----------
+  document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+  $('prev').addEventListener('click', () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderMonth(); });
+  $('next').addEventListener('click', () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderMonth(); });
+  $('toToday').addEventListener('click', () => { viewY = new Date().getFullYear(); viewM = new Date().getMonth(); renderMonth(); });
+  const refresh = () => {
+    renderMonth();
+    if ($('dDay').open) renderDay();
+    if ($('dLog').open) renderLog();
+    if ($('dEdit').open && edit?.ev) { const cur = events.get(edit.ev.id); if (cur) edit.ev = cur; }
+  };
+  renderMonth();
+  setInterval(() => { if (ymd(new Date()) !== today) renderMonth(); }, 60000);
+
+  // 가족 코드: 링크의 #뒤 값 (약 체크와 같은 코드를 씀)
+  let home = location.hash.slice(1);
+  if (!/^[a-z0-9]{20,}$/.test(home)) {
+    home = store('medHome') || '';
+    if (!/^[a-z0-9]{20,}$/.test(home)) home = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    history.replaceState(null, '', '#' + home);
+  }
+  store('medHome', home);
+
+  $('share').addEventListener('click', async () => {
+    const url = location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: '우리집 달력', url });
+      else { await navigator.clipboard.writeText(url); $('msg').textContent = '링크를 복사했어요. 배우자에게 보내 주세요.'; }
+    } catch (e) {}
+  });
+
+  const timer = setTimeout(() => { $('msg').textContent = '연결이 늦어지고 있어요. 인터넷 연결을 확인해 주세요.'; }, 10000);
+  (async () => {
+    try {
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+      const fs = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+      const db = fs.initializeFirestore(initializeApp(CONFIG), { localCache: fs.persistentLocalCache() });
+      const col = c => fs.collection(db, 'homes', home, c);
+      api = { set: (c, id, d) => fs.setDoc(fs.doc(col(c), id), d) };
+      let ready = 0;
+      const live = snap => { clearTimeout(timer); $('msg').textContent = snap.metadata.fromCache ? '오프라인 · 연결되면 자동으로 맞춰져요' : '실시간 연결됨 · 가족이 고치면 바로 반영돼요'; };
+      const fail = () => { clearTimeout(timer); $('msg').textContent = '불러오지 못했어요. 보안 규칙이 업데이트됐는지 확인해 주세요.'; };
+      fs.onSnapshot(col('events'), s => { events.clear(); for (const d of s.docs) events.set(d.id, { ...d.data(), id: d.id }); live(s); refresh(); }, fail);
+      fs.onSnapshot(col('aways'), s => { aways.clear(); for (const d of s.docs) aways.set(d.id, { ...d.data(), id: d.id }); live(s); refresh(); if ($('dAway').open) { syncDraft(); renderAway(); } }, fail);
+      let firstCfg = true;
+      fs.onSnapshot(fs.doc(col('calcfg'), 'main'), s => {
+        if (s.exists()) cfg = { ...cfg, ...s.data() };
+        refresh();
+        // 서버 값을 받은 뒤에만 설정 창을 열거나 다시 그려요 (옛 이름으로 덮어쓰지 않도록)
+        if ($('dSet').open && !$('setSheet').contains(document.activeElement)) renderSet();
+        if (firstCfg) { firstCfg = false; if (!me) openSet('처음이시네요. 이 폰을 쓰는 사람을 골라 주세요.'); }
+      }, fail);
+    } catch (e) { clearTimeout(timer); $('msg').textContent = '연결에 실패했어요. 새로고침해 주세요.'; }
+  })();
+})();
+</script>
+</body>
+</html>
