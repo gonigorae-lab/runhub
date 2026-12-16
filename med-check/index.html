@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#fff8ec">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffcf5c'/%3E%3Crect x='14' y='24' width='36' height='16' rx='8' fill='%23e4572e'/%3E%3Cpath d='M32 24h10a8 8 0 0 1 0 16H32z' fill='%23fff'/%3E%3C/svg%3E">
 <title>아이 약 체크</title>
-<meta name="claude:search" content="아침과 저녁 두 번 먹는 약을 먹였는지 체크하는 공유 체크리스트입니다. 한 사람이 체크하면 같이 보는 다른 사람 화면에도 바로 반영됩니다. 오늘 상태를 큰 버튼 두 개로 보여주고, 아래에 최근 2주 기록이 나옵니다. 복약 기록, 투약 체크, 가족 공유 체크리스트라고도 부릅니다.">
+<meta name="claude:search" content="아침과 저녁 두 번 먹는 약을 먹였는지 체크하는 공유 체크리스트입니다. 한 사람이 체크하면 같이 보는 다른 사람 화면에도 바로 반영됩니다. 오늘 상태를 큰 버튼 두 개로 보여주고, 아래 달력에서 날짜별 기록과 이번 달 복용 횟수를 보고, 지난 날짜도 고칠 수 있습니다. 복약 기록, 투약 체크, 가족 공유 체크리스트라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -38,13 +38,41 @@ h2{font:400 24px/1.1 Jua,sans-serif;margin:32px 0 10px}
 .slot.done .stamp{display:grid}
 .slot.late:not(.done){box-shadow:0 0 0 4px var(--ok)}
 .msg{min-height:1.6em;color:var(--soft);font-size:15px;margin:10px 0 0}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
-th{color:var(--soft);font-weight:400}
-.y{color:var(--ok);font-weight:700}.n{color:var(--soft)}
+.cal{background:var(--card);border-radius:24px;padding:16px 12px 14px;margin-top:32px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead h2{margin:0}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:400 24px/1 Jua,sans-serif;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.sum{margin:12px 4px 4px;font-size:16px}
+.sum b{font:400 22px Jua,sans-serif;color:var(--ok)}
+.bar{height:10px;border-radius:5px;background:var(--line);margin:8px 4px 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:5px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wk{font-size:13px;color:var(--soft);margin-bottom:4px}
+.wk span:first-child{color:var(--ok)}
+.day{min-height:56px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0}
+.day b{font-weight:400;font-size:15px}
+.day.today{background:var(--line)}
+.day.today b{font-family:Jua,sans-serif}
+.day:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:3px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.dots i.am.on{background:var(--am);border-color:var(--am)}
+.dots i.pm.on{background:var(--pm);border-color:var(--pm)}
+.dots i.miss{border-color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:12px 4px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+#dayDlg h3{font:400 24px Jua,sans-serif;margin:0 0 14px}
+.dbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-bottom:10px;padding:10px 14px;border:0;border-radius:16px;font:inherit;text-align:left;cursor:pointer;background:var(--line);color:var(--ink)}
+.dbtn.am.on{background:var(--am);color:#2b2118}
+.dbtn.pm.on{background:var(--pm);color:#fff}
+.dbtn b{font:400 20px Jua,sans-serif;display:block}
+.dbtn small{font-size:14px;opacity:.85}
+.dbtn .ck{margin-left:auto;width:30px;height:30px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;font-weight:700;flex:none}
 .sharebtn{display:block;width:100%;min-height:52px;margin-top:24px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font:400 19px Jua,sans-serif;cursor:pointer}
 .note{font-size:14px;color:var(--soft);margin-top:24px}
-dialog{border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);max-width:320px}
+dialog{border:0;border-radius:20px;padding:22px;background:var(--card);color:var(--ink);width:min(340px,calc(100% - 32px))}
 dialog::backdrop{background:#0006}
 dialog p{margin:0 0 16px}
 .row{display:flex;gap:10px;justify-content:flex-end}
@@ -81,16 +109,34 @@ dialog p{margin:0 0 16px}
   </div>
   <p class="msg" id="msg">불러오는 중…</p>
 
-  <h2>최근 2주 기록</h2>
-  <table>
-    <thead><tr><th>날짜</th><th>아침</th><th>저녁</th></tr></thead>
-    <tbody id="hist"></tbody>
-  </table>
+  <section class="cal" aria-label="월별 기록">
+    <div class="calhead">
+      <button type="button" class="nav" id="prev" aria-label="이전 달">‹</button>
+      <h2 id="mon"></h2>
+      <button type="button" class="nav" id="next" aria-label="다음 달">›</button>
+    </div>
+    <p class="sum" id="sum"></p>
+    <div class="bar"><i id="barFill" style="width:0"></i></div>
+    <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--am);border-color:var(--am)"></i>아침 먹음</span>
+      <span><i style="background:var(--pm);border-color:var(--pm)"></i>저녁 먹음</span>
+      <span><i style="border-color:var(--ok)"></i>빠짐</span>
+    </div>
+    <p class="note" style="margin:10px 4px 0">날짜를 누르면 그날 기록을 보고, 깜빡한 체크를 채우거나 취소할 수 있어요.</p>
+  </section>
 
   <button type="button" class="sharebtn" id="share">배우자에게 링크 보내기</button>
   <p class="note">이 링크를 가진 사람끼리 같은 기록을 봐요. 아이폰은 Safari 공유 버튼 → "홈 화면에 추가", 안드로이드는 Chrome 메뉴 → "홈 화면에 추가"로 앱처럼 쓸 수 있어요. 잘못 눌렀으면 다시 눌러 취소하세요.</p>
   <p class="note" id="setup" hidden>관리자용: index.html 위쪽 CONFIG에 Firebase 설정을 넣어야 동작해요.</p>
 </main>
+
+<dialog id="dayDlg">
+  <h3 id="dayT"></h3>
+  <div id="dayBtns"></div>
+  <div class="row"><button type="button" id="dayClose">닫기</button></div>
+</dialog>
 
 <dialog id="dlg">
   <p id="dlgText"></p>
@@ -116,7 +162,7 @@ const CONFIG = {
   let me = '';
   try { me = localStorage.getItem('medWho') || ''; } catch (e) {}
   const records = new Map(); // id -> data
-  let db = null, busy = false, today = ymd(new Date());
+  let db = null; const busy = new Set(); let today = ymd(new Date());
 
   const setWho = n => {
     me = n.trim();
@@ -146,29 +192,74 @@ const CONFIG = {
       el.querySelector('.big').textContent = r ? hm(r.at) + ' 먹었어요' : '아직 안 먹었어요';
       el.querySelector('.st').textContent = r ? (r.by || '누군가') + ' 체크' : '눌러서 체크';
     }
-    const rows = [];
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(); d.setDate(d.getDate() - i); const k = ymd(d);
-      const cell = s => { const r = records.get(k + '_' + s); return r ? '<td class="y">✓ ' + hm(r.at) + ' · ' + esc(r.by || '') + '</td>' : '<td class="n">—</td>'; };
-      rows.push('<tr><td>' + label(k) + '</td>' + cell('am') + cell('pm') + '</tr>');
-    }
-    $('hist').innerHTML = rows.join('');
+    renderCal(now);
+    if ($('dayDlg').open) renderDay();
   };
+
+  // 기록 시작일(가장 이른 기록) 이전 날짜는 '빠짐'으로 세지 않아요.
+  const startDate = () => { let m = ''; for (const r of records.values()) if (!m || r.date < m) m = r.date; return m; };
+  // 이 칸을 먹었어야 하는 시간이 지났는지
+  const due = (k, slot, now) => k < today || (k === today && now.getHours() >= (slot === 'am' ? 9 : 21));
+  let viewY = new Date().getFullYear(), viewM = new Date().getMonth();
+
+  const renderCal = now => {
+    const start = startDate(), first = new Date(viewY, viewM, 1), last = new Date(viewY, viewM + 1, 0).getDate();
+    $('mon').textContent = viewY === now.getFullYear() ? (viewM + 1) + '월' : viewY + '년 ' + (viewM + 1) + '월';
+    $('next').disabled = viewY > now.getFullYear() || (viewY === now.getFullYear() && viewM >= now.getMonth());
+    let need = 0, got = 0;
+    const cells = [];
+    for (let i = 0; i < first.getDay(); i++) cells.push('<span></span>');
+    for (let d = 1; d <= last; d++) {
+      const k = viewY + '-' + pad(viewM + 1) + '-' + pad(d), future = k > today;
+      const dot = slot => {
+        const on = records.has(k + '_' + slot), counted = start && k >= start && (on || due(k, slot, now));
+        if (counted) { need++; if (on) got++; }
+        return '<i class="' + slot + (on ? ' on' : counted ? ' miss' : '') + '"></i>';
+      };
+      const dots = dot('am') + dot('pm');
+      cells.push('<button type="button" class="day' + (k === today ? ' today' : '') + '" data-k="' + k + '"' + (future ? ' disabled' : '') + ' aria-label="' + (viewM + 1) + '월 ' + d + '일"><b>' + d + '</b><span class="dots">' + dots + '</span></button>');
+    }
+    $('grid').innerHTML = cells.join('');
+    if (!start) { $('sum').textContent = '아직 기록이 없어요. 첫 체크부터 쌓여요.'; $('barFill').style.width = '0'; return; }
+    if (!need) { $('sum').textContent = '이 달에는 기록이 없어요.'; $('barFill').style.width = '0'; return; }
+    const miss = need - got;
+    $('sum').innerHTML = '<b>' + got + '</b> / ' + need + '번 먹였어요' + (miss ? ' · <span style="color:var(--ok)">' + miss + '번 빠짐</span>' : ' · 빠짐 없음');
+    $('barFill').style.width = Math.round(got / need * 100) + '%';
+  };
+
+  $('prev').addEventListener('click', () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } render(); });
+  $('next').addEventListener('click', () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } render(); });
+
+  let dayK = '';
+  const renderDay = () => {
+    const [y, m, d] = dayK.split('-').map(Number), dt = new Date(y, m - 1, d);
+    $('dayT').textContent = m + '월 ' + d + '일 ' + days[dt.getDay()] + '요일' + (dayK === today ? ' (오늘)' : '');
+    $('dayBtns').innerHTML = ['am', 'pm'].map(slot => {
+      const r = records.get(dayK + '_' + slot), name = slot === 'am' ? '아침 8시' : '저녁 8시';
+      const info = r ? esc(r.by || '누군가') + ' 체크 · ' + (ymd(new Date(r.at)) === r.date ? hm(r.at) : '나중에 채움') : '안 먹음 · 눌러서 체크';
+      return '<button type="button" class="dbtn ' + slot + (r ? ' on' : '') + '" data-s="' + slot + '"><span><b>' + name + '</b><small>' + info + '</small></span><span class="ck">' + (r ? '✓' : '') + '</span></button>';
+    }).join('');
+  };
+  $('grid').addEventListener('click', e => {
+    const b = e.target.closest('.day'); if (!b || b.disabled) return;
+    dayK = b.dataset.k; renderDay(); $('dayDlg').showModal();
+  });
+  $('dayBtns').addEventListener('click', e => { const b = e.target.closest('.dbtn'); if (b) toggle(b.dataset.s, dayK); });
+  $('dayClose').addEventListener('click', () => $('dayDlg').close());
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  const toggle = async slot => {
+  const toggle = async (slot, k = today) => {
     if (!db) { $('msg').textContent = '아직 연결되지 않았어요. 잠시 후 다시 눌러주세요.'; return; }
-    if (busy) return;
-    if (!me) { $('msg').textContent = '먼저 체크하는 사람을 골라주세요.'; $('who').scrollIntoView({block:'center'}); return; }
-    const id = today + '_' + slot, r = records.get(id), name = slot === 'am' ? '아침' : '저녁';
-    if (r && !(await ask(name + ' 체크를 취소할까요? (' + (r.by || '') + ' ' + hm(r.at) + ')'))) return;
-    busy = true;
+    if (!me) { $('dayDlg').close(); $('msg').textContent = '먼저 체크하는 사람을 골라주세요.'; $('who').scrollIntoView({block:'center'}); return; }
+    const id = k + '_' + slot; if (busy.has(id)) return; const r = records.get(id), name = (k === today ? '' : label(k) + ' ') + (slot === 'am' ? '아침' : '저녁');
+    if (r && !(await ask(name + ' 체크를 취소할까요? (' + (r.by || '') + ' 체크)'))) return;
+    busy.add(id);
     try {
       if (r) { await db.doc('doses/' + id).delete(); records.delete(id); }
-      else { const data = { date: today, slot, by: me, at: Date.now() }; await db.doc('doses/' + id).set(data); records.set(id, data); }
+      else { const data = { date: k, slot, by: me, at: Date.now() }; await db.doc('doses/' + id).set(data); records.set(id, data); }
       $('msg').textContent = r ? name + ' 체크를 취소했어요.' : name + ' 약 체크 완료!';
     } catch (e) { $('msg').textContent = '저장하지 못했어요. 인터넷 연결을 확인해주세요.'; }
-    busy = false; render();
+    busy.delete(id); render();
   };
   $('s-am').addEventListener('click', () => toggle('am'));
   $('s-pm').addEventListener('click', () => toggle('pm'));
